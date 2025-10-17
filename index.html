@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抽奖系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎉 抽奖系统 🎉</h1>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="section">
+                    <h2>参与者管理</h2>
+                    <div class="add-participant">
+                        <input type="text" id="participantName" placeholder="输入参与者姓名" />
+                        <button onclick="addParticipant()">添加</button>
+                    </div>
+                    <div class="bulk-add">
+                        <textarea id="bulkParticipants" placeholder="批量添加（每行一个姓名）"></textarea>
+                        <button onclick="bulkAddParticipants()">批量添加</button>
+                    </div>
+                    <div class="participant-stats">
+                        <span>总人数：<strong id="participantCount">0</strong></span>
+                        <button onclick="clearAllParticipants()" class="clear-btn">清空所有</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>参与者列表</h3>
+                    <div id="participantList" class="participant-list"></div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="lottery-box">
+                    <div id="lotteryDisplay" class="lottery-display">
+                        <span id="rollingName">点击开始抽奖</span>
+                    </div>
+                    <div class="lottery-controls">
+                        <button id="startBtn" onclick="startLottery()" class="lottery-btn start">
+                            🎯 开始抽奖
+                        </button>
+                        <button id="stopBtn" onclick="stopLottery()" class="lottery-btn stop" disabled>
+                            ⏹️ 停止
+                        </button>
+                    </div>
+                    <div class="lottery-settings">
+                        <label>
+                            抽取人数：
+                            <input type="number" id="winnerCount" value="1" min="1" max="10" />
+                        </label>
+                        <label>
+                            <input type="checkbox" id="removeWinner" checked />
+                            中奖后从列表移除
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section winners-section">
+                    <h3>中奖名单</h3>
+                    <div id="winnersList" class="winners-list"></div>
+                    <button onclick="clearWinners()" class="clear-btn">清空中奖记录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
