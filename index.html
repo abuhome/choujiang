@@ -3,43 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>抽奖系统</title>
+    <title>抽奖系统 - 管理后台</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🎉 抽奖系统 🎉</h1>
+            <h1>🎉 抽奖系统管理后台 🎉</h1>
+            <div class="header-actions">
+                <button onclick="toggleView()" class="view-toggle-btn" id="viewToggleBtn">
+                    <span id="viewToggleIcon">👁️</span> 切换到抽奖页面
+                </button>
+                <button onclick="shareDrawLink()" class="share-btn">
+                    🔗 分享抽奖链接
+                </button>
+            </div>
         </header>
 
-        <div class="main-content">
-            <div class="left-panel">
-                <div class="section">
-                    <h2>参与者管理</h2>
-                    <div class="add-participant">
-                        <input type="text" id="participantName" placeholder="输入参与者姓名" />
-                        <button onclick="addParticipant()">添加</button>
+        <!-- 管理员视图 -->
+        <div id="adminView" class="view-content">
+            <div class="main-content">
+                <div class="left-panel">
+                    <!-- 参与者管理 -->
+                    <div class="section">
+                        <h2>参与者管理</h2>
+                        <div class="add-participant">
+                            <input type="text" id="participantName" placeholder="输入参与者姓名" />
+                            <button onclick="addParticipant()">添加</button>
+                        </div>
+                        <div class="bulk-add">
+                            <textarea id="bulkParticipants" placeholder="批量添加（每行一个姓名）"></textarea>
+                            <button onclick="bulkAddParticipants()">批量添加</button>
+                        </div>
+                        <div class="import-export-btns">
+                            <button onclick="importParticipants()" class="import-btn">📥 导入CSV</button>
+                            <button onclick="exportParticipants()" class="export-btn">📤 导出CSV</button>
+                        </div>
+                        <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileImport(event)">
+                        <div class="participant-stats">
+                            <span>总人数：<strong id="participantCount">0</strong></span>
+                            <button onclick="clearAllParticipants()" class="clear-btn">清空所有</button>
+                        </div>
                     </div>
-                    <div class="bulk-add">
-                        <textarea id="bulkParticipants" placeholder="批量添加（每行一个姓名）"></textarea>
-                        <button onclick="bulkAddParticipants()">批量添加</button>
-                    </div>
-                    <div class="participant-stats">
-                        <span>总人数：<strong id="participantCount">0</strong></span>
-                        <button onclick="clearAllParticipants()" class="clear-btn">清空所有</button>
+
+                    <div class="section">
+                        <h3>参与者列表</h3>
+                        <div id="participantList" class="participant-list"></div>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h3>参与者列表</h3>
-                    <div id="participantList" class="participant-list"></div>
+                <div class="right-panel">
+                    <!-- 奖品设置 -->
+                    <div class="section">
+                        <h2>奖品设置</h2>
+                        <div class="prize-add">
+                            <input type="text" id="prizeName" placeholder="奖品名称（如：一等奖）" />
+                            <input type="number" id="prizeQuantity" placeholder="数量" min="1" value="1" />
+                            <input type="number" id="prizeProbability" placeholder="概率(%)" min="0" max="100" step="0.1" value="10" />
+                            <button onclick="addPrize()">添加奖品</button>
+                        </div>
+                        <div class="prize-info">
+                            <p>💡 提示：概率总和不必为100%，未中奖概率会自动计算</p>
+                            <p>当前中奖总概率：<strong id="totalProbability">0</strong>%</p>
+                        </div>
+                        <div id="prizeList" class="prize-list"></div>
+                    </div>
+
+                    <!-- 抽奖设置 -->
+                    <div class="section">
+                        <h2>抽奖设置</h2>
+                        <div class="draw-settings">
+                            <label>
+                                <input type="checkbox" id="preventDuplicates" checked />
+                                防止重复中奖
+                            </label>
+                            <label>
+                                <input type="checkbox" id="removeWinner" checked />
+                                中奖后从参与者列表移除
+                            </label>
+                            <label>
+                                <input type="checkbox" id="showAnimation" checked />
+                                显示抽奖动画
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 中奖记录 -->
+                    <div class="section winners-section">
+                        <h3>中奖记录</h3>
+                        <div class="winner-actions">
+                            <button onclick="exportWinners()" class="export-btn">📤 导出记录</button>
+                            <button onclick="clearWinners()" class="clear-btn">清空记录</button>
+                        </div>
+                        <div id="winnersList" class="winners-list"></div>
+                    </div>
                 </div>
             </div>
+        </div>
 
-            <div class="right-panel">
+        <!-- 抽奖视图（供参与者使用） -->
+        <div id="drawView" class="view-content" style="display: none;">
+            <div class="draw-container">
                 <div class="lottery-box">
                     <div id="lotteryDisplay" class="lottery-display">
-                        <span id="rollingName">点击开始抽奖</span>
+                        <div id="rollingContent">
+                            <div id="rollingName" class="rolling-name">点击开始抽奖</div>
+                            <div id="rollingPrize" class="rolling-prize"></div>
+                        </div>
                     </div>
                     <div class="lottery-controls">
                         <button id="startBtn" onclick="startLottery()" class="lottery-btn start">
@@ -49,28 +119,44 @@
                             ⏹️ 停止
                         </button>
                     </div>
-                    <div class="lottery-settings">
-                        <label>
-                            抽取人数：
-                            <input type="number" id="winnerCount" value="1" min="1" max="10" />
-                        </label>
-                        <label>
-                            <input type="checkbox" id="removeWinner" checked />
-                            中奖后从列表移除
-                        </label>
+                    <div class="participant-info">
+                        <p>剩余参与人数：<strong id="remainingCount">0</strong></p>
                     </div>
                 </div>
 
-                <div class="section winners-section">
+                <!-- 本次中奖结果 -->
+                <div class="section current-result" id="currentResult" style="display: none;">
+                    <h2>🎊 恭喜中奖！🎊</h2>
+                    <div id="currentWinner" class="current-winner-display"></div>
+                </div>
+
+                <!-- 历史中奖记录（只读） -->
+                <div class="section winners-display">
                     <h3>中奖名单</h3>
-                    <div id="winnersList" class="winners-list"></div>
-                    <button onclick="clearWinners()" class="clear-btn">清空中奖记录</button>
+                    <div id="winnersDisplayList" class="winners-list"></div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- 彩带容器 -->
     <div id="confetti-container"></div>
+
+    <!-- 分享对话框 -->
+    <div id="shareModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeShareModal()">&times;</span>
+            <h2>分享抽奖链接</h2>
+            <p>将此链接分享给参与者，他们可以自行抽奖：</p>
+            <div class="share-link-container">
+                <input type="text" id="shareLink" readonly />
+                <button onclick="copyShareLink()">复制链接</button>
+            </div>
+            <div class="qr-code-container">
+                <div id="qrcode"></div>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
